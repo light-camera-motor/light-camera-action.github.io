@@ -18,12 +18,14 @@ function fanfare(){
   [392,523,659,784].forEach((f,i)=>{const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime+i*.14;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+.6);});
 }
 let nextT;
+const levelButtons=()=>[1,2,3,4].map(l=>`<button data-l="${l}">${l<4?'Уровень '+l:'Тайный'}</button>`).join('');
 function closeGame(){ clearTimeout(nextT); mgStop(); mgStop=()=>{}; $('mg').hidden=true; }
 function openGame(n,lv=1){
   if(n===0&&lv===4){ openGame(0,3); return secret(); }
   closeGame();
   const m=$('mg'); m.hidden=false; let ended=false;
-  m.innerHTML=`<button class="eyebtn" aria-label="Выйти">${$('back').innerHTML}</button><header><b>${['Три в ряд','Лови киноплёнку','Коктейли'][n]} · ${lv===4?'тайный уровень':'уровень '+lv}</b><span></span></header><div class="field"></div>`;
+  m.innerHTML=`<button class="eyebtn" aria-label="Выйти">${$('back').innerHTML}</button><header><b>${['Три в ряд','Лови киноплёнку','Коктейли'][n]} · ${lv===4?'тайный уровень':'уровень '+lv}</b><nav>${levelButtons()}</nav><span></span></header><div class="field"></div>`;
+  m.querySelector('nav').onclick=e=>{const l=+e.target.dataset.l; if(l){play('touch'); openGame(n,l);}};
   m.querySelector('.eyebtn').onclick=()=>{play('touch');closeGame();};
   const info=t=>{
     m.querySelector('span').textContent=t;
