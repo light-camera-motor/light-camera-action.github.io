@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Свет, камера, мотор</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#15101f;color:#f3eefa;font:clamp(16px,2.2vmin,22px)/1.5 Georgia,serif}
+.screen{position:fixed;inset:0;height:100dvh;background:#15101f center/cover no-repeat}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;background:#2c2142;border:2px solid #a58bd1;border-radius:6px;padding:.6em 1.2em;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background-image:linear-gradient(#15101fcc,#15101fee),url(img/cinema.webp)}
+#logo{width:min(92vw,720px);max-height:40vh;object-fit:contain}
+#menu button{width:min(92vw,420px)}
+#game{user-select:none;-webkit-user-select:none;cursor:pointer}
+.sprite{position:absolute;bottom:0;height:88%;max-width:55vw;object-fit:contain;object-position:bottom;transform:translateX(-50%);transition:filter .2s}
+#left{left:28%}#right{left:72%}
+.dim{filter:brightness(.45)}
+#box{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(96%,1000px);height:clamp(130px,28%,240px);background:#1b1429ee;border:2px solid #a58bd1;border-radius:8px;padding:1.1em 1.2em .6em}
+#name{position:absolute;top:-1.1em;left:1em;background:#5b3f8c;padding:.1em .9em;border-radius:4px;font-weight:bold}
+#text{height:100%;overflow:auto}
+.narr{font-style:italic;color:#d8cdee}
+#bar{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:8px}
+#scene{position:absolute;top:max(62px,calc(env(safe-area-inset-top) + 54px));left:12px;background:#1b1429cc;padding:.2em .8em;border-radius:4px;font-size:.85em}
+@media (orientation:portrait){
+ .sprite{height:66%;bottom:22%;max-width:95vw;left:50%!important}
+ .dim{display:none}
+ #box{height:30%}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .sprite{height:96%}
+ #box{height:42%}
+ #logo{max-height:34vh}
+ #menu{justify-content:flex-start;gap:8px}
+}
+</style>
+</head>
+<body>
+<main id="menu" class="screen">
+ <img id="logo" src="img/logo.webp" alt="Свет! Камера! Мотор!">
+ <button id="start">Сценарий 1. Незнакомая площадка</button>
+ <button disabled>🔒 Сценарий 2</button>
+ <button disabled>🔒 Сценарий 3</button>
+ <button id="cont" hidden>Продолжить</button>
+</main>
+<section id="game" class="screen" hidden>
+ <img id="left" class="sprite" alt="" hidden>
+ <img id="right" class="sprite" alt="" hidden>
+ <div id="scene"></div>
+ <nav id="bar"><button id="back">Назад</button><button id="home">Меню</button></nav>
+ <div id="box"><div id="name"></div><div id="text" aria-live="polite"></div></div>
+</section>
+<script src="story.js"></script>
+<script>
+const $=id=>document.getElementById(id), KEY='svet-kamera-motor';
+let i=0, timer=null, full='';
+const load=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+const save=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+
+function lineAt(n,step){ while(STORY[n]&&STORY[n].scene) n+=step; return n; }
+
+function render(){
+  const d=STORY[i];
+  $('game').style.backgroundImage=`url(img/${d.bg}.webp)`;
+  let s=i; while(s>0&&!STORY[s].scene) s--;
+  $('scene').textContent=STORY[s].scene||'';
+  // последние два говорящих в текущей сцене: каждый остаётся на своей стороне
+  let slots=[null,null], last=-1;
+  for(let k=s;k<=i;k++){
+    const x=STORY[k]; if(!x.who) continue;
+    let p=slots.findIndex(v=>v&&v.who===x.who);
+    if(p<0) p=last===0?1:0;
+    slots[p]=x; last=p;
+  }
+  ['left','right'].forEach((id,p)=>{
+    const el=$(id), x=slots[p];
+    el.hidden=!x; if(!x) return;
+    el.src=`img/${SPRITES[x.who]}${x.e}.webp`; el.alt=x.who;
+    el.classList.toggle('dim',p!==last||!d.who);
+  });
+  $('name').hidden=!d.who; $('name').textContent=d.who||'';
+  $('text').className=d.who?'':'narr';
+  type(d.t); save(i);
+}
+function type(t){
+  clearInterval(timer); full=t; let n=0; $('text').textContent='';
+  timer=setInterval(()=>{ $('text').textContent=t.slice(0,++n); if(n>=t.length) stop(); },22);
+}
+function stop(){ clearInterval(timer); timer=null; $('text').textContent=full; }
+function next(){
+  if(timer) return stop();
+  const n=lineAt(i+1,1);
+  if(n>=STORY.length){ save(0); return menu(); }
+  i=n; render();
+}
+function prev(){ const n=lineAt(i-1,-1); if(n>=0){ i=n; render(); } }
+function play(n){ i=lineAt(n<STORY.length?n:0,1); $('menu').hidden=true; $('game').hidden=false; render(); }
+function menu(){ clearInterval(timer); timer=null; $('game').hidden=true; $('menu').hidden=false; $('cont').hidden=!load(); }
+
+$('start').onclick=()=>play(0);
+$('cont').onclick=()=>play(load());
+$('game').onclick=e=>{ if(!e.target.closest('button')) next(); };
+$('back').onclick=prev;
+$('home').onclick=menu;
+addEventListener('keydown',e=>{
+  if($('game').hidden||e.target.closest('button')) return;
+  if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); next(); }
+  if(e.key==='ArrowLeft') prev();
+});
+menu();
+</script>
+</body>
+</html>
