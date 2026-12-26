@@ -6,68 +6,185 @@
 <title>Свет, камера, мотор</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#15101f;color:#f3eefa;font:clamp(16px,2.2vmin,22px)/1.5 Georgia,serif}
-.screen{position:fixed;inset:0;height:100dvh;background:#15101f center/cover no-repeat}
+html,body{height:100%;overflow:hidden;background:#000;color:#f6e8d0;font:clamp(15px,2.3vmin,21px)/1.45 Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.screen{position:fixed;inset:0;overflow:hidden}
 [hidden]{display:none!important}
-button{font:inherit;color:inherit;cursor:pointer;background:#2c2142;border:2px solid #a58bd1;border-radius:6px;padding:.6em 1.2em;min-height:44px}
-button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background-image:linear-gradient(#15101fcc,#15101fee),url(img/cinema.webp)}
-#logo{width:min(92vw,720px);max-height:40vh;object-fit:contain}
-#menu button{width:min(92vw,420px)}
-#game{user-select:none;-webkit-user-select:none;cursor:pointer}
-.sprite{position:absolute;bottom:0;height:88%;max-width:55vw;object-fit:contain;object-position:bottom;transform:translateX(-50%);transition:filter .2s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid #ffd99a}
+#bg{position:absolute;inset:-20px;background:url(background_main.webp) center/cover;filter:blur(6px) brightness(.6)}
+#light{position:absolute;inset:0;background:radial-gradient(circle at 45% 45%,#ffb04d66,transparent 65%);mix-blend-mode:screen;opacity:.5}
+#light.flick{animation:flick .7s steps(1)}
+@keyframes flick{15%{opacity:.1}30%{opacity:.8}45%{opacity:.2}70%{opacity:.7}}
+#logo{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:90%;height:22%;object-fit:contain}
+#title{position:absolute;top:26%;width:100%;text-align:center;font-size:1.4em;min-height:1.5em;text-shadow:0 2px 6px #000}
+.ring[inert]{opacity:0}
+.ring{position:absolute;left:50%;top:76%;width:0;height:0;transition:transform .9s ease-in-out,opacity .9s ease-in}
+.sheet{position:absolute;width:var(--w);height:calc(var(--w)*1.3);left:calc(var(--x) - var(--w)/2);top:calc(var(--y) - var(--w)*.65);rotate:var(--r);padding:8px;color:#4a2f17;background:repeating-linear-gradient(transparent 0 13px,#7a522833 13px 14px),#ecd6a8;box-shadow:0 8px 20px #000a;font-weight:bold;font-size:.85em}
+.sheet.locked{filter:brightness(.6)}
+.sheet.sel{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{filter:brightness(1.35) drop-shadow(0 0 12px #ffc870)}}
+#eye{position:absolute;left:50%;top:76%;translate:-50% -50%;width:min(52vw,30vh,300px)}
+#eye svg,#back svg{width:100%;display:block}
+.gear{transform-box:fill-box;transform-origin:center}
+.spin .gear{animation:spin 1s linear}
+.spin .gear.rev{animation-direction:reverse}
+@keyframes spin{to{rotate:360deg}}
+#iris{transition:transform .6s}
+#cont{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:8px;text-decoration:underline;padding:8px}
+#game{background:#000 center/cover;cursor:pointer;transition:opacity 2s}
+.sprite{position:absolute;bottom:0;height:88%;max-width:55vw;object-fit:contain;object-position:bottom;translate:-50% 0}
 #left{left:28%}#right{left:72%}
 .dim{filter:brightness(.45)}
-#box{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(96%,1000px);height:clamp(130px,28%,240px);background:#1b1429ee;border:2px solid #a58bd1;border-radius:8px;padding:1.1em 1.2em .6em}
-#name{position:absolute;top:-1.1em;left:1em;background:#5b3f8c;padding:.1em .9em;border-radius:4px;font-weight:bold}
+#box{position:absolute;left:2%;right:2%;margin:auto;max-width:1000px;bottom:max(10px,env(safe-area-inset-bottom));height:clamp(130px,28%,240px);background:#2b1b10ee;border:2px solid #b98a54;border-radius:8px;padding:1.1em 1.2em .6em}
+#name{position:absolute;top:-1.1em;left:1em;background:#7a4c26;padding:.1em .9em;border-radius:4px;font-weight:bold}
 #text{height:100%;overflow:auto}
-.narr{font-style:italic;color:#d8cdee}
-#bar{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:8px}
-#scene{position:absolute;top:max(62px,calc(env(safe-area-inset-top) + 54px));left:12px;background:#1b1429cc;padding:.2em .8em;border-radius:4px;font-size:.85em}
+.narr{font-style:italic;color:#e5cfa9}
+#back{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;width:56px;min-height:44px;opacity:.25}
+#back:hover{opacity:.7}
+#intro{background:#000;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center}
+#noise{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity 2.5s}
+#cap{position:relative;font-size:clamp(28px,8vw,80px);padding:16px;text-shadow:0 0 18px #000}
 @media (orientation:portrait){
- .sprite{height:66%;bottom:22%;max-width:95vw;left:50%!important}
- .dim{display:none}
- #box{height:30%}
+ .sprite{height:66%;bottom:22%;max-width:95vw;left:50%!important}.dim{display:none}#box{height:30%}
 }
 @media (orientation:landscape) and (max-height:500px){
- .sprite{height:96%}
- #box{height:42%}
- #logo{max-height:34vh}
- #menu{justify-content:flex-start;gap:8px}
+ .sprite{height:96%}#box{height:42%}#title{top:24%}
 }
 </style>
 </head>
 <body>
 <main id="menu" class="screen">
- <img id="logo" src="img/logo.webp" alt="Свет! Камера! Мотор!">
- <button id="start">Сценарий 1. Незнакомая площадка</button>
- <button disabled>🔒 Сценарий 2</button>
- <button disabled>🔒 Сценарий 3</button>
+ <div id="bg"></div><div id="light"></div>
+ <img id="logo" src="logo.webp" alt="Свет! Камера! Мотор!">
+ <div id="title" aria-live="polite"></div>
+ <div class="ring" id="scen"></div>
+ <div class="ring" id="mini"></div>
+ <button id="eye" aria-label="Глаз: сменить сценарии и миниигры"></button>
  <button id="cont" hidden>Продолжить</button>
 </main>
 <section id="game" class="screen" hidden>
- <img id="left" class="sprite" alt="" hidden>
- <img id="right" class="sprite" alt="" hidden>
- <div id="scene"></div>
- <nav id="bar"><button id="back">Назад</button><button id="home">Меню</button></nav>
+ <img id="left" class="sprite" alt="" hidden><img id="right" class="sprite" alt="" hidden>
+ <button id="back" aria-label="В меню"></button>
  <div id="box"><div id="name"></div><div id="text" aria-live="polite"></div></div>
 </section>
+<div id="intro" class="screen" hidden><canvas id="noise" width="240" height="135"></canvas><div id="cap"></div></div>
 <script src="story.js"></script>
 <script>
 const $=id=>document.getElementById(id), KEY='svet-kamera-motor';
-let i=0, timer=null, full='';
 const load=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
 const save=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-function lineAt(n,step){ while(STORY[n]&&STORY[n].scene) n+=step; return n; }
+/* ---------- звук ---------- */
+let ctx, track='', fadeT;
+const music=new Audio(); music.loop=true;
+const sfx={}; ['scenario','touch','start'].forEach(n=>sfx[n]=new Audio(n+'.mp3'));
+function play(n){ const a=sfx[n]; a.currentTime=0; a.volume=1; a.play().catch(()=>{}); }
+function fade(a,to,ms){
+  const from=a.volume, t0=performance.now();
+  const id=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); a.volume=from+(to-from)*k; if(k===1) clearInterval(id); },50);
+  return id;
+}
+function setMusic(n,ms=1500){
+  if(n!==track){ track=n; music.src=n+'.mp3'; music.volume=0; }
+  else if(!music.paused) return;
+  clearInterval(fadeT); music.play().then(()=>fadeT=fade(music,.6,ms)).catch(()=>{});
+}
+function stopMusic(){ clearInterval(fadeT); music.pause(); track=''; }
+function hiss(){
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); ctx.resume();
+  const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  const s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=b; s.loop=true;
+  g.gain.setValueAtTime(0,ctx.currentTime); g.gain.setValueAtTime(0,ctx.currentTime+2.5); g.gain.linearRampToValueAtTime(.12,ctx.currentTime+4.5);
+  s.connect(g).connect(ctx.destination); s.start(); return s;
+}
+// браузер разрешает звук только после первого касания
+addEventListener('pointerdown',()=>{ if(!$('menu').hidden) setMusic('main'); });
 
+/* ---------- глаз ---------- */
+function gear(x,y,r,n,cls){
+  let t=''; for(let i=0;i<n;i++) t+=`<rect x="${x-4}" y="${y-r-7}" width="8" height="10" transform="rotate(${i*360/n} ${x} ${y})"/>`;
+  return `<g class="gear ${cls}" fill="#8a5a2b" stroke="#e0b072">${t}<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x}" cy="${y}" r="${r/3}" fill="#2b1b10"/></g>`;
+}
+const curl='M22 100C0 70 30 40 55 55C70 66 55 82 45 72M55 55C80 20 120 8 150 30C180 8 220 20 245 55C270 40 300 70 278 100C300 130 270 160 245 145C230 134 245 118 255 128M245 145C220 180 180 192 150 170C120 192 80 180 55 145C30 160 0 130 22 100M55 145C70 134 55 118 45 128';
+const eyeSvg=`<svg viewBox="0 0 300 200" aria-hidden="true">
+<path d="${curl}" fill="none" stroke="#c79655" stroke-width="7" stroke-linecap="round"/>
+${gear(62,100,24,10,'')}${gear(238,100,24,10,'rev')}${gear(150,36,17,8,'rev')}${gear(150,164,17,8,'')}
+<path d="M50 100Q150 20 250 100Q150 180 50 100Z" fill="#f1e2c4" stroke="#6b4320" stroke-width="8"/>
+<clipPath id="lid"><path d="M50 100Q150 20 250 100Q150 180 50 100Z"/></clipPath>
+<g clip-path="url(#lid)"><g id="iris">${gear(150,100,32,14,'')}<circle cx="150" cy="100" r="18" fill="#140b05"/><circle cx="142" cy="92" r="6" fill="#fff"/></g></g></svg>`;
+$('eye').innerHTML=eyeSvg;
+$('back').innerHTML=eyeSvg.replace(/id="(iris|lid)"/g,'id="$12"').replace('url(#lid)','url(#lid2)');
+const look=(x,y)=>$('iris').style.transform=`translate(${x}px,${y}px)`;
+
+/* ---------- меню ---------- */
+let mode=0, sel=null;
+const SCEN=[{t:'Незнакомая площадка',open:true},{t:'Сценарий 2'},{t:'Сценарий 3'}];
+const MINI=[{t:'Миниигра 1'},{t:'Миниигра 2'},{t:'Миниигра 3'}];
+function build(){
+  const W=innerWidth,H=innerHeight;
+  const w=Math.min(W*.27,H*.2,170), dx=Math.min(W*.34,H*.5,330), up=Math.min(H*.33,330);
+  const pos=[[-dx,-up*.55,-9],[0,-up,2],[dx,-up*.55,9]];
+  [['scen',SCEN],['mini',MINI]].forEach(([id,list])=>{
+    $(id).innerHTML='';
+    list.forEach((s,i)=>{
+      const b=document.createElement('button'), [x,y,r]=pos[i];
+      b.className='sheet'+(s.open?'':' locked'); b.textContent=(s.open?'':'🔒 ')+s.t;
+      b.style.cssText=`--w:${w}px;--x:${x}px;--y:${y}px;--r:${r}deg`;
+      b.onclick=()=>choose(b,s,x,y);
+      $(id).appendChild(b);
+    });
+  });
+  rings(); reset();
+}
+function rings(){
+  // по часовой: сценарии уезжают вниз вправо, миниигры выезжают слева
+  $('scen').style.transform=`rotate(${mode?150:0}deg)`;
+  $('mini').style.transform=`rotate(${mode?0:-150}deg)`;
+  $('scen').inert=!!mode; $('mini').inert=!mode;
+}
+function reset(){ sel=null; $('title').textContent=''; document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel')); look(0,16); }
+function choose(b,s,x,y){
+  if(sel===b){ if(s.open) intro(s.t); else $('title').textContent=s.t+' пока закрыт'+(mode?'а':''); return; }
+  reset(); sel=b; b.classList.add('sel'); $('title').textContent=s.t; play('scenario');
+  const l=Math.hypot(x,y); look(x/l*34,y/l*22);
+}
+$('eye').onclick=()=>{
+  play('touch'); reset(); look(0,0); mode^=1; rings();
+  $('eye').classList.remove('spin'); void $('eye').offsetWidth; $('eye').classList.add('spin');
+};
+(function flicker(){ setTimeout(()=>{ const l=$('light'); l.classList.remove('flick'); void l.offsetWidth; l.classList.add('flick'); flicker(); },6000+Math.random()*8000); })();
+
+/* ---------- запуск сценария ---------- */
+let busy=false;
+async function intro(name){
+  if(busy) return; busy=true;
+  stopMusic(); play('start');
+  const c=$('noise'), g=c.getContext('2d'), img=g.createImageData(c.width,c.height);
+  const anim=setInterval(()=>{ for(let p=0;p<img.data.length;p+=4){ const v=Math.random()*90; img.data.set([v,v,v,255],p); } g.putImageData(img,0,0); },60);
+  const n=hiss(); $('cap').textContent=''; c.style.opacity=0;
+  $('intro').hidden=false; $('intro').style.background='transparent'; void c.offsetWidth; c.style.opacity=1;
+  await wait(2500); fade(sfx.start,0,2400);
+  await wait(2500); $('intro').style.background='#000'; $('cap').textContent=name;
+  await wait(3000);
+  // резкий обрыв в черноту
+  clearInterval(anim); n.stop(); sfx.start.pause(); c.style.transition='none'; c.style.opacity=0; $('cap').textContent='';
+  setMusic('geometrick_0',5000);
+  await wait(2500);
+  $('game').style.opacity=0; open(0); $('intro').hidden=true; c.style.transition='';
+  void $('game').offsetWidth; $('game').style.opacity=1; busy=false;
+}
+
+/* ---------- игра ---------- */
+let i=0, timer=null, full='';
+function lineAt(n){ while(STORY[n]&&STORY[n].scene) n++; return n; }
 function render(){
   const d=STORY[i];
-  $('game').style.backgroundImage=`url(img/${d.bg}.webp)`;
+  $('game').style.backgroundImage=`url(${d.bg}.webp)`;
   let s=i; while(s>0&&!STORY[s].scene) s--;
-  $('scene').textContent=STORY[s].scene||'';
-  // последние два говорящих в текущей сцене: каждый остаётся на своей стороне
+  const no=(STORY[s].scene||'').match(/\d+/);
+  setMusic(!no||no[0]==='1'?'geometrick_0':no[0]==='2'?'geometrick_1':'main');
   let slots=[null,null], last=-1;
   for(let k=s;k<=i;k++){
     const x=STORY[k]; if(!x.who) continue;
@@ -78,8 +195,8 @@ function render(){
   ['left','right'].forEach((id,p)=>{
     const el=$(id), x=slots[p];
     el.hidden=!x; if(!x) return;
-    el.src=`img/${SPRITES[x.who]}${x.e}.webp`; el.alt=x.who;
-    el.classList.toggle('dim',p!==last||!d.who);
+    el.src=`${SPRITES[x.who]}${x.e}.webp`; el.alt=x.who;
+    el.classList.toggle('dim',p!==last);
   });
   $('name').hidden=!d.who; $('name').textContent=d.who||'';
   $('text').className=d.who?'':'narr';
@@ -90,27 +207,26 @@ function type(t){
   timer=setInterval(()=>{ $('text').textContent=t.slice(0,++n); if(n>=t.length) stop(); },22);
 }
 function stop(){ clearInterval(timer); timer=null; $('text').textContent=full; }
+function open(n){ i=lineAt(n<STORY.length?n:0); $('menu').hidden=true; $('game').hidden=false; render(); }
+function menu(){ clearInterval(timer); timer=null; $('game').hidden=true; $('menu').hidden=false; $('cont').hidden=!load(); reset(); setMusic('main'); }
 function next(){
   if(timer) return stop();
-  const n=lineAt(i+1,1);
+  const n=lineAt(i+1);
   if(n>=STORY.length){ save(0); return menu(); }
   i=n; render();
 }
-function prev(){ const n=lineAt(i-1,-1); if(n>=0){ i=n; render(); } }
-function play(n){ i=lineAt(n<STORY.length?n:0,1); $('menu').hidden=true; $('game').hidden=false; render(); }
-function menu(){ clearInterval(timer); timer=null; $('game').hidden=true; $('menu').hidden=false; $('cont').hidden=!load(); }
-
-$('start').onclick=()=>play(0);
-$('cont').onclick=()=>play(load());
-$('game').onclick=e=>{ if(!e.target.closest('button')) next(); };
-$('back').onclick=prev;
-$('home').onclick=menu;
+$('game').onclick=e=>{ if(!e.target.closest('#back')) next(); };
+$('back').onclick=()=>{ play('touch'); menu(); };
+$('cont').onclick=()=>{ stopMusic(); open(load()); };
 addEventListener('keydown',e=>{
   if($('game').hidden||e.target.closest('button')) return;
   if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); next(); }
-  if(e.key==='ArrowLeft') prev();
+  if(e.key==='ArrowLeft'){ let n=i-1; while(n>=0&&STORY[n].scene) n--; if(n>=0){ i=n; render(); } }
 });
-menu();
+// если файл не загрузился, показываем его имя
+addEventListener('error',e=>{ const u=e.target.src; if(u) $('title').textContent='Не найден файл: '+u.split('/').pop(); },true);
+addEventListener('resize',build);
+build(); $('cont').hidden=!load();
 </script>
 </body>
 </html>
