@@ -5,6 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap" rel="stylesheet">
 <title>Свет, камера, мотор</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -46,6 +47,25 @@ button:focus-visible{outline:2px solid #ffd99a}
 #mg header button.on{background:#7a4c26}
 #mg header button:disabled{opacity:.55}
 #mg small{display:block;font-size:.65em}
+#boss{position:fixed;inset:0;z-index:7;background:transparent;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#boss .shard{position:fixed;inset:0;z-index:2;background:#2b1b10 url(background_main.webp) center/cover;display:flex;flex-direction:column;align-items:center}
+.poem{font-family:'Rubik Mono One',monospace;font-size:clamp(15px,4.4vmin,34px);letter-spacing:.3em;line-height:2;text-align:center;padding:16px;color:#e8dccb;--j:1px}
+.poem span{display:inline-block;margin:0 .4em}.poem b{display:inline-block;font-weight:400;animation:jit .17s infinite}
+@keyframes jit{25%{translate:var(--j) 0}50%{translate:0 var(--j)}75%{translate:calc(var(--j)*-1) calc(var(--j)*-.5)}}
+.poem.space{font-size:clamp(24px,8vmin,70px);color:#e9d8ff;text-shadow:0 0 14px #9a5cff,3px 0 #ff3bd4,-3px 0 #38e0ff}
+.poem.huge{font-size:11vw;letter-spacing:.06em;padding:0}.poem.huge span{margin:0}
+#sky{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#boss .eyebtn{position:absolute;top:4px;z-index:1}
+#tiles{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));touch-action:none}
+.hp{position:absolute;top:64px;width:70%;height:12px;border:2px solid #c79cff;background:#000}.hp i{display:block;height:100%;width:100%;background:#d43bd0;transition:width .3s}
+ .eyebtn{width:84px;min-height:44px;flex:none;filter:drop-shadow(0 0 6px #000)}.eyebtn svg{width:100%}
+.toast{position:fixed;z-index:8;top:42%;width:100%;text-align:center;font:bold 2em Georgia,serif;letter-spacing:.25em;color:#ffd99a;text-shadow:0 0 12px #000,0 0 20px #ffc870;pointer-events:none;animation:toast 2.2s forwards}
+@keyframes toast{0%{opacity:0;scale:.6}20%,75%{opacity:1;scale:1}100%{opacity:0}}
+.glass i{flex:0 0 25%}.glass.echo{box-shadow:0 0 14px 4px #ffc870}.glass.frozen{filter:grayscale(1) brightness(.5)}
+.wheel{position:relative;width:min(88vw,56vh);height:min(88vw,56vh);max-width:none;display:block}
+.wheel>svg{position:absolute;inset:8%;opacity:.35}
+.wheel .glass{position:absolute;width:11%;height:23%;translate:-50% -50%;transition:left .6s,top .6s}
+.wheel .glass.on{translate:-50% -62%}
 .word{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%}
 .word i{font-style:normal;width:1.4em;text-align:center;border:1px solid #c7965566;color:#c7965566}
 .word i.got{background:#c79655;color:#140b05}
@@ -126,6 +146,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 <div id="gate" class="screen"><button disabled>Загрузка…</button></div>
 <script src="story.js"></script>
 <script src="games.js"></script>
+<script src="boss.js"></script>
 <script>
 const $=id=>document.getElementById(id), KEY='svet-kamera-motor';
 const load=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};

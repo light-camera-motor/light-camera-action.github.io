@@ -9,19 +9,39 @@ function collect(n){
   play('scenario'); header(n);
 }
 const nextLetter=n=>WORDS[n][got(n)]||'';
-function header(n){
-  const m=$('mg'), full=!nextLetter(n);
-  m.querySelector('.word').innerHTML=[...WORDS[n]].map((c,i)=>`<i class="${i<got(n)?'got':''}">${c}</i>`).join('');
-  if(full&&!m.querySelector('[data-l="4"]')) m.querySelector('nav').insertAdjacentHTML('beforeend','<button data-l="4">Тайный уровень</button>');
+function toast(t){
+  const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200);
 }
+function header(n){ toast(WORDS[n].slice(0,got(n))+(nextLetter(n)?'…':'')); }
+function fanfare(){
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); ctx.resume();
+  [392,523,659,784].forEach((f,i)=>{const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime+i*.14;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+.6);});
+}
+let nextT;
+function closeGame(){ clearTimeout(nextT); mgStop(); mgStop=()=>{}; $('mg').hidden=true; }
 function openGame(n,lv=1){
-  mgStop(); mgStop=()=>{};
-  const m=$('mg'); m.hidden=false;
-  m.innerHTML=`<header><b>${['Три в ряд','Лови киноплёнку','Коктейли'][n]}</b><button data-a="new">Заново</button><button data-a="x">Закрыть</button><nav>${[1,2,3].map(l=>`<button data-l="${l}" ${l>maxLevel()?'disabled':''}>Уровень ${l}</button>`).join('')}</nav><div class="word"></div><span></span></header><div class="field"></div>`;
-  m.querySelector('header').onclick=e=>{const b=e.target.closest('button'); if(!b) return; play('touch'); if(b.dataset.a==='x'){mgStop(); m.hidden=true;} else openGame(n,+b.dataset.l||lv);};
-  header(n); m.querySelector(`[data-l="${lv}"]`)?.classList.add('on');
-  [match3,catcher,drinks][n](m.querySelector('.field'),t=>m.querySelector('span').textContent=t,lv);
+  if(n===0&&lv===4){ openGame(0,3); return secret(); }
+  closeGame();
+  const m=$('mg'); m.hidden=false; let ended=false;
+  m.innerHTML=`<button class="eyebtn" aria-label="Выйти">${$('back').innerHTML}</button><header><b>${['Три в ряд','Лови киноплёнку','Коктейли'][n]} · ${lv===4?'тайный уровень':'уровень '+lv}</b><span></span></header><div class="field"></div>`;
+  m.querySelector('.eyebtn').onclick=()=>{play('touch');closeGame();};
+  const info=t=>{
+    m.querySelector('span').textContent=t;
+    if(ended) return;
+    const win=t.startsWith('Победа'), lose=/^(Ходы кончились|Соперник победил|Конец)/.test(t);
+    if(!win&&!lose) return;
+    ended=true; if(win) fanfare();
+    const next=lose?lv:lv<3?lv+1:lv===3&&!nextLetter(n)?4:0;
+    nextT=setTimeout(()=>next?openGame(n,next):closeGame(),2400);
+  };
+  [match3,catcher,drinks][n](m.querySelector('.field'),info,lv);
 }
+// . — нет клетки, # — клетка, L — замок
+const MAPS=[
+ ['#######','#######','#######','#######','#######','#######','#######'],
+ ['..####..','.######.','########','##LLLL##','##LLLL##','########','.######.','..####..'],
+ ['##....##','###..###','########','.######.','.######.','########','###..###','##....##','########'],
+ ['....#....','...###...','..#LLL#..','.##LLL##.','####.####','.##LLL##.','..#LLL#..','...###...','....#....']];
 const ICON=[
  '<path d="M5 11H27V26H5ZM4 5L26 3L27 8L5 10Z"/><path d="M9 5l4 4M16 4l4 4" stroke="#2b1b10" stroke-width="2"/>',
  '<circle cx="16" cy="16" r="12"/><g fill="#2b1b10"><circle cx="16" cy="9" r="3"/><circle cx="16" cy="23" r="3"/><circle cx="9" cy="16" r="3"/><circle cx="23" cy="16" r="3"/></g>',
@@ -30,12 +50,6 @@ const ICON=[
  '<path d="M16 2L20 12L30 12L22 19L25 29L16 23L7 29L10 19L2 12L12 12Z"/>'];
 const TINT=['#e8d5b0','#f0b04a','#8fbf7f','#7fb0d8','#e08a8a'];
 const MARK={h:'↔',v:'↕',b:'✹'};
-// . — нет клетки, # — клетка, L — замок
-const MAPS=[
- ['#######','#######','#######','#######','#######','#######','#######'],
- ['..####..','.######.','########','##LLLL##','##LLLL##','########','.######.','..####..'],
- ['##....##','###..###','########','.######.','.######.','########','###..###','##....##','########'],
- ['....#....','...###...','..#LLL#..','.##LLL##.','####.####','.##LLL##.','..#LLL#..','...###...','....#....']];
 function match3(el,info,lv){
   const map=MAPS[lv-1], W=map[0].length, H=map.length, goal=[1800,3200,4500,6000][lv-1], vs=lv>2;
   let moves=[30,35,40,45][lv-1], score=0, rival=0, busy=false, botTurn=false, dead=false, pick=null, down=null;
@@ -93,7 +107,8 @@ function match3(el,info,lv){
   }
   function botMove(){
     const list=[];for(let a=0;a<N;a++)for(const b of [a+1,a+W]){if(!free(a,b)||b===a+1&&b%W===0)continue;[g[a],g[b]]=[g[b],g[a]];if(runs().length)list.push([a,b]);[g[a],g[b]]=[g[b],g[a]];}
-    return list[Math.random()*list.length|0];
+    const value=([a,b])=>{[g[a],g[b]]=[g[b],g[a]];let v=0;runs().forEach(({r})=>{v+=r.length+(r.length>3?6:0);r.forEach(i=>{if(g[i].s)v+=8;if(locks.has(i))v+=2;});});if(g[a].s==='x'||g[b].s==='x')v+=12;[g[a],g[b]]=[g[b],g[a]];return v+Math.random()*.5+Math.max(a,b)/N;};
+    return list.map(m=>[value(m),m]).sort((p,q)=>q[0]-p[0])[0]?.[1];
   }
   async function move(a,b){
     if(busy||over()||!free(a,b))return;busy=true;
@@ -163,21 +178,40 @@ function catcher(el,info,lv){
   (function loop(now=last){acc=Math.min(acc+now-last,100);last=now;while(acc>16&&!over()){step();acc-=16.7;}draw();raf=requestAnimationFrame(loop);})();
 }
 function drinks(el,info,lv){
-  const n=[4,6,7,7][lv-1], cap=lv===4?5:4, all=[...Array(n).keys()].flatMap(c=>Array(cap).fill(c)); let from=null,moves=0;
+  const n=[4,6,6,7][lv-1], cap=4, all=[...Array(n).keys()].flatMap(c=>Array(cap).fill(c)); let from=null,moves=0,note='';
   for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]];}
-  const t=[...Array(n).keys()].map(i=>all.slice(i*cap,(i+1)*cap)).concat([[],[]]);
-  let hidden=[0,0].map(()=>Math.random()*n|0); // цвета, за которые дают букву
-  el.innerHTML='<div class="film"><div class="bar"></div></div>'; const bar=el.firstChild.firstChild;
-  el.firstChild.style.borderRadius=['10px','40px 40px 10px 10px','50% 50% 16px 16px / 70px 70px 16px 16px','80px'][lv-1];
-  el.firstChild.style.padding=['18px 14px','30px 14px','60px 14px 24px','44px 20px'][lv-1];
-  const draw=()=>{bar.innerHTML=t.map((g,i)=>`<button data-i="${i}" class="glass${i===from?' on':''}" style="width:${lv>2?44:54}px;height:min(${cap*40}px,24vh);${lv>2&&i%2?'border-radius:4px 4px 6px 6px;margin-bottom:18px':''}">${g.map(c=>`<i style="background:${COL[c]};flex-basis:${100/cap}%"></i>`).join('')}</button>`).join('');
-    info(t.every(g=>!g.length||g.length===cap&&g.every(c=>c===g[0]))?'Победа!':`Переливаний: ${moves}. Полный бокал может скрывать букву`);};
+  const t=[...Array(n).keys()].map(i=>all.slice(i*cap,(i+1)*cap)).concat([[],[]]), L=t.length;
+  let hidden=[0,0].map(()=>Math.random()*n|0);
+  const gearLv=lv>2, echo=()=>lv>1?moves%L:-1;
+  // на шестерне две верхние позиции запечатаны
+  const frozen=i=>gearLv&&((i+moves)%L===0||(i+moves)%L===1);
+  el.innerHTML=`<div class="film"><div class="bar${gearLv?' wheel':''}">${gearLv?`<svg viewBox="0 0 100 100">${gear(50,50,38,16,'')}</svg>`:''}${t.map((_,i)=>`<button data-i="${i}" class="glass"></button>`).join('')}</div></div>`;
+  const bar=el.firstChild.firstChild, btn=[...bar.querySelectorAll('.glass')];
+  const fits=(a,z)=>a!==z&&t[a].length&&t[z].length<cap&&(!t[z].length||t[z].at(-1)===t[a].at(-1));
+  const done=g=>g.length===cap&&g.every(c=>c===g[0]);
+  const draw=()=>{
+    btn.forEach((b,i)=>{
+      b.innerHTML=t[i].map(c=>`<i style="background:${COL[c]}"></i>`).join('');
+      b.className='glass'+(i===from?' on':'')+(i===echo()?' echo':'')+(frozen(i)?' frozen':'');
+      if(gearLv){const a=(i+moves)/L*6.283-1.9;b.style.left=50+39*Math.cos(a)+'%';b.style.top=50+39*Math.sin(a)+'%';}
+    });
+    info(t.every(g=>!g.length||done(g))?'Победа!':`Переливаний: ${moves}. ${lv>1?'Светящийся бокал перельётся сам. ':''}${note}`);
+  };
   bar.onclick=e=>{
     const b=e.target.closest('.glass');if(!b)return;const i=+b.dataset.i;
+    if(frozen(i)) return;
     if(from===null){if(t[i].length)from=i;return draw();}
-    const a=t[from],z=t[i],c=a[a.length-1];
-    if(i!==from&&z.length<cap&&(!z.length||z[z.length-1]===c)){while(z.length<cap&&a[a.length-1]===c)z.push(a.pop());moves++;play('touch');
-      if(z.length===cap&&z.every(v=>v===c)&&hidden.includes(c)){hidden=hidden.filter(v=>v!==c);collect(2);}}
+    if(fits(from,i)){
+      const a=from,c=t[a].at(-1),e2=echo(); while(fits(a,i)&&t[a].at(-1)===c)t[i].push(t[a].pop()); play('touch');
+      if(e2>=0&&e2!==i){const z=t.findIndex((_,k)=>k!==a&&fits(e2,k));if(z>=0)t[z].push(t[e2].pop());}
+      moves++; note='';
+      if(gearLv&&moves%5===0){
+        const x=moves%L,y=(x+L/2|0)%L,mix=[...t[x],...t[y]].sort(()=>Math.random()-.5),k=t[x].length;
+        t[x]=mix.slice(0,k);t[y]=mix.slice(k);note='Два бокала разбились!';crack();
+        [x,y].forEach(j=>btn[j].animate([{rotate:'-25deg'},{rotate:'25deg'},{rotate:'0deg'}],{duration:500}));
+      }
+      t.forEach(g=>{if(done(g)&&hidden.includes(g[0])){hidden=hidden.filter(v=>v!==g[0]);collect(2);}});
+    }
     from=null;draw();
   };
   draw();
