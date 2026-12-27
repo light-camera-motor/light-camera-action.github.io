@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Ruslan+Display&display=swap" rel="stylesheet">
 <title>Свет, камера, мотор</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -14,7 +14,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#f6e8d0;font:clamp(1
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid #ffd99a}
-#bg{position:absolute;inset:-20px;background:url(background_main.webp?v=10) center/cover;filter:blur(6px) brightness(.6)}
+#bg{position:absolute;inset:-20px;background:url(background_main.webp?v=11) center/cover;filter:blur(6px) brightness(.6)}
 #light{position:absolute;inset:0;background:radial-gradient(circle at 45% 45%,#ffb04d66,transparent 65%);mix-blend-mode:screen;opacity:.5}
 #light.flick{animation:flick .7s steps(1)}
 @keyframes flick{15%{opacity:.1}30%{opacity:.8}45%{opacity:.2}70%{opacity:.7}}
@@ -40,7 +40,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 .unlocking .lock{animation:fall 1.4s 1.2s ease-in forwards;position:relative;z-index:2}
 @keyframes openl{to{transform:translate(14px,-16px) rotate(25deg)}}
 @keyframes fall{to{translate:20px 100vh;rotate:140deg}}
-#mg{position:fixed;inset:0;z-index:4;background:linear-gradient(#140b05b0,#140b05e8),url(background_main.webp?v=10) center/cover;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px 8px}
+#mg{position:fixed;inset:0;z-index:4;background:linear-gradient(#140b05b0,#140b05e8),url(background_main.webp?v=11) center/cover;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px 8px}
 #mg header,#mg nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 #mg nav,#mg header span{width:100%;justify-content:center;text-align:center}
 #mg header button{border:1px solid #c79655;border-radius:6px;padding:6px 10px;background:#2b1b10}
@@ -48,7 +48,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 #mg header button:disabled{opacity:.55}
 #mg small{display:block;font-size:.65em}
 #boss{position:fixed;inset:0;z-index:7;background:transparent;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#boss .shard{position:fixed;inset:0;z-index:2;background:#2b1b10 url(background_main.webp?v=10) center/cover;display:flex;flex-direction:column;align-items:center}
+#boss .shard{position:fixed;inset:0;z-index:2;background:#2b1b10 url(background_main.webp?v=11) center/cover;display:flex;flex-direction:column;align-items:center}
 .poem{font-family:'Rubik Mono One',monospace;font-size:clamp(15px,4.4vmin,34px);letter-spacing:.3em;line-height:2;text-align:center;padding:16px;color:#e8dccb;--j:1px}
 .poem span{display:inline-block;margin:0 .4em}.poem b{display:inline-block;font-weight:400;animation:jit .17s infinite}
 @keyframes jit{25%{translate:var(--j) 0}50%{translate:0 var(--j)}75%{translate:calc(var(--j)*-1) calc(var(--j)*-.5)}}
@@ -68,6 +68,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 .wheel .glass.on{translate:-50% -62%}
 #boss .lv{position:absolute;top:64px;z-index:3;display:flex;gap:4px;font-size:.8em}.lv button,#mg nav button{border:1px solid #c79655;border-radius:6px;padding:6px 8px;background:#2b1b10}#mg nav{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 #boss canvas.fld{position:absolute;touch-action:none}
+.poem.gold{font-family:'Ruslan Display',Georgia,serif;font-size:clamp(22px,6.5vmin,48px);letter-spacing:.08em;line-height:1.6;color:#ffd75a;text-shadow:0 0 6px #ffb300,0 0 24px #a86b00}
 .word{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%}
 .word i{font-style:normal;width:1.4em;text-align:center;border:1px solid #c7965566;color:#c7965566}
 .word i.got{background:#c79655;color:#140b05}
@@ -133,7 +134,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 <body>
 <main id="menu" class="screen">
  <div id="bg"></div><div id="light"></div>
- <img id="logo" src="logo.webp?v=10" alt="Свет! Камера! Мотор!">
+ <img id="logo" src="logo.webp?v=11" alt="Свет! Камера! Мотор!">
  <div id="title" aria-live="polite"></div>
  <div class="ring" id="scen"></div>
  <div class="ring" id="mini"></div>
@@ -147,10 +148,10 @@ button:focus-visible{outline:2px solid #ffd99a}
 </section>
 <div id="intro" class="screen" hidden><canvas id="noise" width="240" height="135"></canvas><div id="cap"></div></div>
 <div id="mg" hidden></div>
-<div id="gate" class="screen"><button disabled>Загрузка…</button><small style="position:absolute;bottom:12px">версия 10</small></div>
-<script src="story.js?v=10"></script>
-<script src="games.js?v=10"></script>
-<script src="boss.js?v=10"></script>
+<div id="gate" class="screen"><button disabled>Загрузка…</button><small style="position:absolute;bottom:12px">версия 11</small></div>
+<script src="story.js?v=11"></script>
+<script src="games.js?v=11"></script>
+<script src="boss.js?v=11"></script>
 <script>
 const $=id=>document.getElementById(id), KEY='svet-kamera-motor';
 const load=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
@@ -289,12 +290,12 @@ function lineAt(n){ while(STORY[n]&&STORY[n].scene) n++; return n; }
 function show(el,x){
   clearTimeout(el.t);
   if(!x){ el.classList.add('off'); return; }
-  const src=`${SPRITES[x.who]}${x.e}.webp?v=10`, set=()=>{ el.src=src; el.alt=el.dataset.who=x.who; el.classList.remove('off'); };
+  const src=`${SPRITES[x.who]}${x.e}.webp?v=11`, set=()=>{ el.src=src; el.alt=el.dataset.who=x.who; el.classList.remove('off'); };
   set();
 }
 function render(){
   const d=STORY[i];
-  $('game').style.backgroundImage=`url(${d.bg}.webp?v=10)`;
+  $('game').style.backgroundImage=`url(${d.bg}.webp?v=11)`;
   $('game').classList.toggle('call',!!d.dark);
   let s=i; while(s>0&&!STORY[s].scene) s--;
   const no=(STORY[s].scene||'').match(/\d+/);
@@ -344,7 +345,7 @@ addEventListener('resize',build);
 build(); $('cloud').hidden=!load();
 
 /* ---------- предзагрузка и вход ---------- */
-const imgs=['geo','cinema','logo','background_main',...Object.values(SPRITES).flatMap(k=>[0,1,2,3].map(e=>k+e))].map(n=>{const im=new Image(); im.src=n+'.webp?v=10'; return im;});
+const imgs=['geo','cinema','logo','background_main',...Object.values(SPRITES).flatMap(k=>[0,1,2,3].map(e=>k+e))].map(n=>{const im=new Image(); im.src=n+'.webp?v=11'; return im;});
 const tracks=['main','cinema','geometrick_0','geometrick_1'].map(n=>{const a=new Audio(n+'.mp3'); a.preload='auto'; return a;});
 const enter=()=>{ $('gate').hidden=true; unlock(); };
 Promise.all(imgs.map(im=>im.decode().catch(()=>{}))).then(()=>{
