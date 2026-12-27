@@ -18,9 +18,13 @@ function fanfare(){
   [392,523,659,784].forEach((f,i)=>{const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime+i*.14;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+.6);});
 }
 let nextT;
-const levelButtons=()=>[1,2,3,4].map(l=>`<button data-l="${l}">${l<4?'Уровень '+l:'Тайный'}</button>`).join('');
+const levelButtons=()=>!DEV?'':[1,2,3,4].map(l=>`<button data-l="${l}">${l<4?'Уровень '+l:'Тайный'}</button>`).join('');
 function closeGame(){ clearTimeout(nextT); mgStop(); mgStop=()=>{}; $('mg').hidden=true; }
-function openGame(n,lv=1){
+function openGame(n,lv){
+  // без кнопок уровней игра продолжается с достигнутого уровня
+  let best=1;try{best=+localStorage.getItem(KEY+'-lv'+n)||1}catch(e){}
+  lv=lv||best;
+  if(lv<4&&lv>best)try{localStorage.setItem(KEY+'-lv'+n,lv)}catch(e){}
   if(n===0&&lv===4){ openGame(0,3); return secret(); }
   closeGame();
   const m=$('mg'); m.hidden=false; let ended=false;
