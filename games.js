@@ -15,7 +15,7 @@ function toast(t){
 function header(n){ toast(WORDS[n].slice(0,got(n))+(nextLetter(n)?'…':'')); }
 function fanfare(){
   ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); ctx.resume();
-  [392,523,659,784].forEach((f,i)=>{const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime+i*.14;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+.6);});
+  [392,523,659,784].forEach((f,i)=>{const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime+i*.14;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v).connect(out());o.start(t);o.stop(t+.6);});
 }
 let nextT;
 const levelButtons=()=>!DEV?'':[1,2,3,4].map(l=>`<button data-l="${l}">${l<4?'Уровень '+l:'Тайный'}</button>`).join('');
@@ -68,7 +68,7 @@ function match3(el,info,lv){
   const paint=p=>{const l=p.letter?`<b>${p.letter}</b>`:'';p.el.innerHTML=p.s==='x'?'<div class="tile proj">🎞</div>':`<div class="tile ${p.s?'special':''}"><svg viewBox="0 0 32 32" fill="${TINT[p.c]}">${ICON[p.c]}</svg>${p.s?`<em>${MARK[p.s]}</em>`:''}${l}</div>`;};
   const rnd=()=>Math.random()*5|0;
   const make=c=>{const p={c,s:'',el:document.createElement('div')};p.el.className='piece';p.el.style.cssText=`width:${cw}px;height:${cw}px`;
-    if(Math.random()<.04&&!g.some(q=>q&&q.letter)) p.letter=nextLetter(0); paint(p);board.appendChild(p.el);return p;};
+    if(Math.random()<.01&&!g.some(q=>q&&q.letter)) p.letter=nextLetter(0); paint(p);board.appendChild(p.el);return p;};
   const lockUI=()=>g.forEach((p,i)=>p&&p.el.firstChild.classList.toggle('locked',locks.has(i)));
   for(let i=0;i<N;i++){if(!ok(i))continue;let c;do c=rnd();while(i%W>1&&g[i-1]?.c===c&&g[i-2]?.c===c||g[i-W]?.c===c&&g[i-2*W]?.c===c);g[i]=make(c);place(g[i],i);}
   lockUI();
@@ -153,7 +153,7 @@ function catcher(el,info,lv){
   function step(){
     const w=wind(); t++; to=Math.max(34,Math.min(W-34,to+key*7)); x+=(to-x)*.18;
     if(k===3){to=Math.max(34,to-.6);x-=.4;}
-    if(t%(50-k*5)===1){const r=Math.random();items.push({x:40+Math.random()*(W-80),y:-20,vx:0,type:r<.04&&nextLetter(1)?'letter':r<.27?'bad':'reel'});}
+    if(t%(50-k*5)===1){const r=Math.random();items.push({x:40+Math.random()*(W-80),y:-20,vx:0,type:r<.01&&nextLetter(1)?'letter':r<.27?'bad':'reel'});}
     items=items.filter(o=>{
       o.y+=2.6+lv*.4+score*.02; o.x+=o.vx+w*1.6-(k===3?.5:0); o.vx*=.95;
       planks().forEach(p=>{if(Math.abs(o.y-p.y)<12&&Math.abs(o.x-p.x)<55)o.vx=o.x<p.x?-5:5;});
@@ -187,7 +187,7 @@ function drinks(el,info,lv){
   const n=[4,6,6,7][lv-1], cap=4, all=[...Array(n).keys()].flatMap(c=>Array(cap).fill(c)); let from=null,moves=0,note='';
   for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]];}
   const t=[...Array(n).keys()].map(i=>all.slice(i*cap,(i+1)*cap)).concat([[],[]]), L=t.length;
-  let hidden=[0,0].map(()=>Math.random()*n|0);
+  let hidden=Math.random()<.4?[Math.random()*n|0]:[];
   const gearLv=lv>2, echo=()=>lv>1?moves%L:-1;
   // на шестерне две верхние позиции запечатаны
   const frozen=i=>gearLv&&((i+moves)%L===0||(i+moves)%L===1);

@@ -14,7 +14,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#f6e8d0;font:clamp(1
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid #ffd99a}
-#bg{position:absolute;inset:-20px;background:url(background_main.webp?v=13) center/cover;filter:blur(6px) brightness(.6)}
+#bg{position:absolute;inset:-20px;background:url(background_main.webp?v=14) center/cover;filter:blur(6px) brightness(.6)}
 #light{position:absolute;inset:0;background:radial-gradient(circle at 45% 45%,#ffb04d66,transparent 65%);mix-blend-mode:screen;opacity:.5}
 #light.flick{animation:flick .7s steps(1)}
 @keyframes flick{15%{opacity:.1}30%{opacity:.8}45%{opacity:.2}70%{opacity:.7}}
@@ -28,8 +28,8 @@ button:focus-visible{outline:2px solid #ffd99a}
 .sheet .t{text-shadow:0 0 4px #ecd6a8,0 0 4px #ecd6a8}
 .sheet small{display:block;margin-top:6px;color:#7a3b12}
 .lock{width:62%;margin:4px auto;overflow:visible}
-.sheet.sel{animation:glow 3s ease-in-out infinite alternate}
-@keyframes glow{to{filter:drop-shadow(0 0 9px #ffc87099)}}
+.sheet.sel{animation:glow .9s ease-in-out infinite alternate}
+@keyframes glow{from{filter:brightness(1) drop-shadow(0 0 4px #ffc87066)}to{filter:brightness(1.35) drop-shadow(0 0 16px #ffd27a)}}
 .ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:#1a0f08}
 .ink circle{transform-box:fill-box;transform-origin:center;scale:0;animation:spread 2.6s .8s ease-out forwards}
 .ink rect{transform-box:fill-box;transform-origin:top;scale:1 0;animation:drip 2.2s 1.6s ease-in forwards}
@@ -40,7 +40,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 .unlocking .lock{animation:fall 1.4s 1.2s ease-in forwards;position:relative;z-index:2}
 @keyframes openl{to{transform:translate(14px,-16px) rotate(25deg)}}
 @keyframes fall{to{translate:20px 100vh;rotate:140deg}}
-#mg{position:fixed;inset:0;z-index:4;background:linear-gradient(#140b05b0,#140b05e8),url(background_main.webp?v=13) center/cover;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px 8px}
+#mg{position:fixed;inset:0;z-index:4;background:linear-gradient(#140b05b0,#140b05e8),url(background_main.webp?v=14) center/cover;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px 8px}
 #mg header,#mg nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 #mg nav,#mg header span{width:100%;justify-content:center;text-align:center}
 #mg header button{border:1px solid #c79655;border-radius:6px;padding:6px 10px;background:#2b1b10}
@@ -48,7 +48,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 #mg header button:disabled{opacity:.55}
 #mg small{display:block;font-size:.65em}
 #boss{position:fixed;inset:0;z-index:7;background:transparent;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#boss .shard{position:fixed;inset:0;z-index:2;background:#2b1b10 url(background_main.webp?v=13) center/cover;display:flex;flex-direction:column;align-items:center}
+#boss .shard{position:fixed;inset:0;z-index:2;background:#2b1b10 url(background_main.webp?v=14) center/cover;display:flex;flex-direction:column;align-items:center}
 .poem{font-family:'Rubik Mono One',monospace;font-size:clamp(15px,4.4vmin,34px);letter-spacing:.3em;line-height:2;text-align:center;padding:16px;color:#e8dccb;--j:1px}
 .poem span{display:inline-block;margin:0 .4em}.poem b{display:inline-block;font-weight:400;animation:jit .17s infinite}
 @keyframes jit{25%{translate:var(--j) 0}50%{translate:0 var(--j)}75%{translate:calc(var(--j)*-1) calc(var(--j)*-.5)}}
@@ -70,20 +70,21 @@ button:focus-visible{outline:2px solid #ffd99a}
 #boss canvas.fld{position:absolute;touch-action:none}
 .poem.gold{font-family:'Ruslan Display',Georgia,serif;font-size:clamp(22px,6.5vmin,48px);letter-spacing:.08em;line-height:1.6;color:#ffd75a;text-shadow:0 0 6px #ffb300,0 0 24px #a86b00}
 #boss .over{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;image-rendering:pixelated}
-#boss .poem.over{display:flex;flex-wrap:wrap;gap:0 .2em;align-content:center;justify-content:center;height:auto;top:30%;bottom:auto;background:#000a;z-index:7}
+#boss .poem.over{display:block;top:48%;bottom:auto;left:0;right:0;width:100%;height:auto;padding:0 14px;background:none;z-index:7}
+#boss .poem.finale{font-size:clamp(20px,6.2vmin,52px);letter-spacing:.04em;line-height:1.6;text-shadow:0 0 4px #000,0 0 10px #000,2px 0 #ff3bd4,-2px 0 #38e0ff}
+#boss .poem.gold.finale{text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px #ffb300}
+.poem.finale span{white-space:nowrap}
 .choice{display:flex;gap:20px;z-index:8}.choice button{font:1.2em 'Ruslan Display',Georgia,serif;color:#ffd75a;border:2px solid #ffd75a;border-radius:8px;padding:12px 18px;background:#140b05}
 .starshow{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .starshow i{position:absolute;width:26vmin;height:26vmin;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px #fff);clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%)}
 .starshow b{position:absolute;top:66%;font:clamp(36px,11vmin,90px) 'Ruslan Display',Georgia,serif;text-shadow:0 0 18px #ffd75a}
 #boss .over{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;image-rendering:pixelated}
-#boss .poem.over{display:flex;flex-wrap:wrap;gap:0 .2em;align-content:center;justify-content:center;height:auto;top:30%;bottom:auto;background:#000a;z-index:7}
 .choice{display:flex;gap:20px;z-index:8}.choice button{font:1.2em 'Ruslan Display',Georgia,serif;color:#ffd75a;border:2px solid #ffd75a;border-radius:8px;padding:12px 18px;background:#140b05}
 .starshow{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .starshow i{position:absolute;width:26vmin;height:26vmin;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px #fff);clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%)}
 .starshow b{position:absolute;top:66%;font:clamp(36px,11vmin,90px) 'Ruslan Display',Georgia,serif;text-shadow:0 0 18px #ffd75a}
 .devlose{position:absolute;right:6px;bottom:6px;z-index:8;font-size:.75em;border:1px dashed #ffd75a!important;border-radius:6px;padding:6px 8px;background:#140b05cc!important}
 #boss .devlose{bottom:auto;top:6px}
-#boss .poem.over.low{top:58%;background:none}
 #boss .glow{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 30%,#fff 0,#e4c4ffcc 30%,#8a3cff55 70%,transparent)}
 .word{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%}
 .word i{font-style:normal;width:1.4em;text-align:center;border:1px solid #c7965566;color:#c7965566}
@@ -150,7 +151,7 @@ button:focus-visible{outline:2px solid #ffd99a}
 <body>
 <main id="menu" class="screen">
  <div id="bg"></div><div id="light"></div>
- <img id="logo" src="logo.webp?v=13" alt="Свет! Камера! Мотор!">
+ <img id="logo" src="logo.webp?v=14" alt="Свет! Камера! Мотор!">
  <div id="title" aria-live="polite"></div>
  <div class="ring" id="scen"></div>
  <div class="ring" id="mini"></div>
@@ -166,9 +167,9 @@ button:focus-visible{outline:2px solid #ffd99a}
 <div id="mg" hidden></div>
 <div id="gate" class="screen"><button disabled>Загрузка…</button></div>
 <script>const DEV=/[?#&]dev\b/.test(location.search+location.hash);</script>
-<script src="story.js?v=13"></script>
-<script src="games.js?v=13"></script>
-<script src="boss.js?v=13"></script>
+<script src="story.js?v=14"></script>
+<script src="games.js?v=14"></script>
+<script src="boss.js?v=14"></script>
 <script>
 const $=id=>document.getElementById(id), KEY='svet-kamera-motor';
 const load=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
@@ -180,6 +181,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let ctx, track='', fadeT;
 const music=new Audio(); music.loop=true;
 const sfx={}; ['scenario','touch','start'].forEach(n=>sfx[n]=new Audio(n+'.mp3'));
+let bus;
+function out(){ if(!bus){ bus=ctx.createGain(); bus.gain.value=2.8; const c=ctx.createDynamicsCompressor(); bus.connect(c).connect(ctx.destination); } return bus; }
 function play(n){ const a=sfx[n]; a.currentTime=0; a.volume=1; a.play().catch(()=>{}); }
 function fade(a,to,ms){
   const from=a.volume, t0=performance.now();
@@ -198,7 +201,7 @@ function hiss(){
   for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   const s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=b; s.loop=true;
   g.gain.setValueAtTime(0,ctx.currentTime); g.gain.setValueAtTime(0,ctx.currentTime+2.5); g.gain.linearRampToValueAtTime(.12,ctx.currentTime+4.5);
-  s.connect(g).connect(ctx.destination); s.start(); return s;
+  s.connect(g).connect(out()); s.start(); s.gain_=g; return s;
 }
 /* ---------- глаз ---------- */
 function gear(x,y,r,n,cls){
@@ -309,12 +312,12 @@ function lineAt(n){ while(STORY[n]&&STORY[n].scene) n++; return n; }
 function show(el,x){
   clearTimeout(el.t);
   if(!x){ el.classList.add('off'); return; }
-  const src=`${SPRITES[x.who]}${x.e}.webp?v=13`, set=()=>{ el.src=src; el.alt=el.dataset.who=x.who; el.classList.remove('off'); };
+  const src=`${SPRITES[x.who]}${x.e}.webp?v=14`, set=()=>{ el.src=src; el.alt=el.dataset.who=x.who; el.classList.remove('off'); };
   set();
 }
 function render(){
   const d=STORY[i];
-  $('game').style.backgroundImage=`url(${d.bg}.webp?v=13)`;
+  $('game').style.backgroundImage=`url(${d.bg}.webp?v=14)`;
   $('game').classList.toggle('call',!!d.dark);
   let s=i; while(s>0&&!STORY[s].scene) s--;
   const no=(STORY[s].scene||'').match(/\d+/);
@@ -344,10 +347,23 @@ function type(t){
 function stop(){ clearInterval(timer); timer=null; $('text').textContent=full; }
 function open(n){ i=lineAt(n<STORY.length?n:0); $('menu').hidden=true; $('game').hidden=false; render(); }
 function menu(){ clearInterval(timer); timer=null; $('game').hidden=true; $('menu').hidden=false; $('cloud').hidden=!load(); build(); unlock(); setMusic('main'); }
+async function outro(){
+  if(busy) return; busy=true;
+  stopMusic(); play('start');
+  const c=$('noise'), g=c.getContext('2d'), img=g.createImageData(c.width,c.height);
+  const anim=setInterval(()=>{ for(let p=0;p<img.data.length;p+=4){ const v=Math.random()*110; img.data.set([v,v,v,255],p); } g.putImageData(img,0,0); },60);
+  const n=hiss(), o=$('intro'); $('cap').textContent=''; o.style.background='transparent'; c.style.opacity=0; o.hidden=false; void c.offsetWidth; c.style.opacity=1;
+  await wait(4800); menu();
+  // помехи и звук затихают уже поверх меню
+  const t=ctx.currentTime; n.gain_.gain.cancelScheduledValues(t); n.gain_.gain.setValueAtTime(.12,t); n.gain_.gain.linearRampToValueAtTime(0,t+3.5);
+  fade(sfx.start,0,3000); c.style.transition='opacity 3.5s'; c.style.opacity=0;
+  await wait(3600); clearInterval(anim); n.stop(); o.hidden=true; c.style.transition=''; busy=false;
+}
 function next(){
+  if(busy) return;
   if(timer) return stop();
   const n=lineAt(i+1);
-  if(n>=STORY.length){ save(0); try{localStorage.setItem(KEY+'-done','1')}catch(e){} return menu(); }
+  if(n>=STORY.length){ save(0); try{localStorage.setItem(KEY+'-done','1')}catch(e){} return outro(); }
   i=n; render();
 }
 $('game').onclick=e=>{ if(!e.target.closest('#back')) next(); };
@@ -363,10 +379,10 @@ addEventListener('error',e=>{ const u=e.target.src; if(u) $('title').textContent
 addEventListener('resize',build);
 build(); $('cloud').hidden=!load();
 if(DEV){const q=document.createElement('button');q.className='devlose';q.textContent='Тест: чернила';q.onclick=()=>unlock(true);$('menu').appendChild(q);
-  $('gate').insertAdjacentHTML('beforeend','<small style="position:absolute;bottom:12px">версия 13 · разработчик</small>');}
+  $('gate').insertAdjacentHTML('beforeend','<small style="position:absolute;bottom:12px">версия 14 · разработчик</small>');}
 
 /* ---------- предзагрузка и вход ---------- */
-const imgs=['geo','cinema','logo','background_main',...Object.values(SPRITES).flatMap(k=>[0,1,2,3].map(e=>k+e))].map(n=>{const im=new Image(); im.src=n+'.webp?v=13'; return im;});
+const imgs=['geo','cinema','logo','background_main',...Object.values(SPRITES).flatMap(k=>[0,1,2,3].map(e=>k+e))].map(n=>{const im=new Image(); im.src=n+'.webp?v=14'; return im;});
 const tracks=['main','cinema','geometrick_0','geometrick_1'].map(n=>{const a=new Audio(n+'.mp3'); a.preload='auto'; return a;});
 const enter=()=>{ $('gate').hidden=true; unlock(); };
 Promise.all(imgs.map(im=>im.decode().catch(()=>{}))).then(()=>{

@@ -2,7 +2,7 @@ const actx=()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
 function noise(dur,freq,vol){
   const c=actx(),b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
-  const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;v.gain.value=vol;s.connect(f).connect(v).connect(c.destination);s.start();
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;v.gain.value=vol;s.connect(f).connect(v).connect(out());s.start();
 }
 const crack=()=>{noise(.18,2600+Math.random()*2000,.9);noise(.4,300,.5);};
 const POEM=['Се вы, кто дым нарекает своим именем:','Речите Мне из праха — кто вы есть?','Лишь малый знак на камне чёрном, выжженном,','Но сколько в вас упрямства и нечесть','За миг держаться, будто за бессмертье!','На весах вечности каков души ваш вес?','Легче мякины, что летит по ветру,','Но в ней тлеет уголь, полный грозных чудес,','Что заставляет слушать дольше срока.','Ответьте не словами — всей судьбой:','Кто вы, пока Я, сдержанно и строго,','Ищу в мирах невидимый разлом,','Лишь притаясь у швов земного круга,','Жду тихий час, когда один надрез','Откроет то, что скрыто за чертою,','Не выдав ни единого намеренья сьего.'];
@@ -210,8 +210,8 @@ const V=[[-1,-1.2,1],[1,-1.2,1],[1,1.2,1],[-1,1.2,1],[-1,-1.2,-1]].map(pr),top=p
     if(help){const q=document.createElement('canvas');q.className='over';q.width=W;q.height=H;o.appendChild(q);const g=q.getContext('2d');g.strokeStyle='#fff';g.shadowColor='#ffd75a';g.shadowBlur=12;
       [0,1,2,3].forEach(k=>setTimeout(()=>{crack();shake=30;for(let i=0;i<6+k*4;i++){let x=W/2,y=BY(),a=Math.random()*6.28;g.lineWidth=1+k*.7;g.beginPath();g.moveTo(x,y);for(let n=0;n<3+k*3;n++){a+=Math.random()-.5;x+=Math.cos(a)*22;y+=Math.sin(a)*22;g.lineTo(x,y);}g.stroke();}},k*3200));
       setTimeout(()=>q.remove(),boom);}
-    typeText(o,help?FALL:'НЕТ! НЕТ! Я НЕ ПОЗВОЛЮ! Я ЕСТЬ ВСЁ! Я ВЕЧНОСТЬ! Я НЕ МОГУ ИСЧЕЗНУТЬ! НЕЕЕЕЕЕЕТ!',help?'gold over':'space over low',help?35:100);
-    setTimeout(()=>{o.querySelector('.poem')?.remove();},boom-300);
+    sayAll(o,help?FALL:'НЕТ! НЕТ! Я НЕ ПОЗВОЛЮ! Я ЕСТЬ ВСЁ! Я ВЕЧНОСТЬ! Я НЕ МОГУ ИСЧЕЗНУТЬ! НЕЕЕЕЕЕЕТ!',help?'gold':'space',boom-600);
+    
     setTimeout(()=>{noise(2.5,1200,1);fanfare();fields.forEach(F=>F.c.style.display='none');glow.animate([{opacity:1},{opacity:0}],{duration:1800,fill:'forwards'});
       for(let i=0;i<260;i++)nums.push({x:W/2,y:BY(),vx:Math.random()*22-11,vy:Math.random()*22-11,life:130,col:COLS[i%4]});end=-1;
       o.animate([{filter:'brightness(1)'},{filter:'brightness(0)'}],{duration:3200,delay:1500,fill:'forwards'});},boom);
@@ -232,7 +232,7 @@ const V=[[-1,-1.2,1],[1,-1.2,1],[1,1.2,1],[-1,1.2,1],[-1,-1.2,-1]].map(pr),top=p
       if(o.isConnected){stop();afterLoss(n);}
     })();
   }
-  let endAt=0,spin=0,rush=0,paused=0;const help=flag('-help');let live=true;
+  let atk=false,endAt=0,spin=0,rush=0,paused=0;const help=flag('-help');let live=true;
   function starShow(color,word){
     paused=performance.now()+5000;
     const w=document.createElement('div');w.className='starshow';o.appendChild(w);
@@ -281,7 +281,8 @@ const V=[[-1,-1.2,1],[1,-1.2,1],[1,1.2,1],[-1,1.2,1],[-1,-1.2,-1]].map(pr),top=p
     if(live){
       if(phase===1&&hp<=1500){phase=2;shake=40;noise(2,120,1);addField();fields[0].rows=fields[0].rows.slice(0,5);fields[1].rows=fields[1].rows.slice(0,5);layout();say('ФАЗА II');if(help)starShow('#000','ОМЕГА');attackSound('РЁВ');}
       if(help&&phase===2&&f%90===0){const t=all().find(p=>p.t.fake);if(t)t.t.fake=false;}
-      if(f%((phase===2?330:450)*(help?.65:1)|0)===0){const list=phase===2?[...ATT,SPIN]:ATT,a=list[rnd(list.length)];fields.forEach(F=>F.armed=false);say(a[0]);a[1]();attackSound(a[0]);}
+      if(f%((phase===2?330:450)*(help?.65:1)|0)===0)atk=true;
+      if(atk&&!fields.some(F=>F.chain)){atk=false;const list=phase===2?[...ATT,SPIN]:ATT,a=list[rnd(list.length)];fields.forEach(F=>F.armed=false);say(a[0]);a[1]();attackSound(a[0]);}
       if(phase===2){if(f%420===0){gaze^=1;say(gaze?'ВЗГЛЯД ВНИЗ':'ВЗГЛЯД ВВЕРХ');attackSound('ВЗГЛЯД');}mx=W/2;my=gaze?H:0;
         if(f%700===350){say('ОБРАТНЫЙ ХОД');attackSound('ХОД');fields.forEach(F=>{F.off=cell-F.off;F.dir*=-1;F.side=F.side?-F.side:(F.dir>0?1:-1);});}}
       let open2=0;hands.forEach((h,i)=>{const was=h.t;h.t=Math.min(1,h.t+(i?.0011:.0009)*(help?1.5:1));if(was<1&&h.t>=1)attackSound('РУКИ');if(h.t>=1)open2++;});
@@ -299,13 +300,13 @@ const V=[[-1,-1.2,1],[1,-1.2,1],[1,1.2,1],[-1,1.2,1],[-1,-1.2,-1]].map(pr),top=p
       if(live){const ratio=F.rows.flat().filter(Boolean).length/(N*F.rows.length);const n=performance.now();F.off+=n<spin?14:((phase===2?1.2:.9)+Math.max(0,.72-ratio)*3)*(n<rush?4.5:1);}
       if(live&&F.side){F.sx+=F.side*.4;if(Math.abs(F.sx)>=cell){F.rows.forEach(r=>F.side>0?r.unshift(r.pop()):r.push(r.shift()));F.sx=0;F.sel=F.down=null;}}
       while(F.off>=cell){F.off-=cell;const up=F.dir>0,r=up?F.rows.shift():F.rows.pop();r.forEach((t,x)=>{if(t)crumble(F,x,up?0:cell*(V-1),COLS[t.c]);});up?F.rows.push(row(F.rows)):F.rows.unshift(row([]));F.sel=F.down=null;}
-      if(live&&f%18===0){const m=matches(F);if(m.size){
-        const mine=F.armed;if(mine)combo(F,m);const real=mine?[...m].reduce((a,t)=>a+(t.fake?0:t.star?2:1),0):0,fake=mine?[...m].filter(t=>t.fake).length:0,hit=phase===1||i===(gaze?0:1)?real*15:0;
+      if(live&&(f%18===0||F.chain&&f>=F.next)){const m=matches(F);if(m.size){
+        const mine=F.armed||F.chain>0;if(mine){F.chain=(F.chain||0)+1;F.next=f+14;if(F.chain>1)say('КАСКАД ×'+F.chain);}if(mine)combo(F,m);const real=mine?[...m].reduce((a,t)=>a+(t.fake?0:t.star?2:1),0):0,fake=mine?[...m].filter(t=>t.fake).length:0,hit=phase===1||i===(gaze?0:1)?real*15:0;
         F.rows.forEach((r,y)=>r.forEach((t,x)=>{if(hit&&m.has(t)&&x%2===0)shots.push({x:F.c.offsetLeft+x*cell+cell/2,y:F.c.offsetTop+Y(F,y),t:0,bend:rnd(160)-80,col:COLS[t.c]});}));
         if(mine&&[...m].some(t=>t.star)){noise(.5,3500,.6);shake=25;nums.push({x:W/2,y:BY(),vx:0,vy:-1,life:60,col:'#fff',text:'★ ×2'});}
         F.rows.forEach(r=>destroy(F,r,m));if(help&&hit){const h=hands[rnd(2)];h.t=Math.max(0,h.t-.5);}hp=Math.min(3000,hp-hit+fake*60);if(hit)lastHit=f;
         nums.push({x:W/2,y:BY()-60,vx:0,vy:-1.5,life:45,col:fake?'#7dff9a':'#ffd36b',text:fake?'+'+fake*60:hit?'−'+hit:'мимо взгляда'});
-        if(hp<=0)win();}else F.armed=false;}
+        if(hp<=0)win();}else{F.armed=false;F.chain=0;}}
       if(live&&help&&f%45===0)F.hint=findMove(F);
       if(live&&help&&f%40===0){const r=F.rows[1+rnd(F.rows.length-2)],x=r.indexOf(null);if(x>=0)r[x]={...tile(),dy:-cell};}
       F.c.style.outline=help&&phase===2&&i===(gaze?0:1)?'3px solid #ffd75a':'';
@@ -326,7 +327,7 @@ const V=[[-1,-1.2,1],[1,-1.2,1],[1,1.2,1],[-1,1.2,1],[-1,-1.2,-1]].map(pr),top=p
   if(DEV){const q=document.createElement('button');q.className='devlose';q.textContent='Тест: проиграть';q.onclick=()=>{if(!end&&!lost){q.remove();lose();}};o.appendChild(q);}
   frame();
 }
-function sweep(a,z,d,type,vol){const c=actx(),p=c.createOscillator(),v=c.createGain(),t=c.currentTime;p.type=type;p.frequency.setValueAtTime(a,t);p.frequency.exponentialRampToValueAtTime(z,t+d);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+d);p.connect(v).connect(c.destination);p.start(t);p.stop(t+d);}
+function sweep(a,z,d,type,vol){const c=actx(),p=c.createOscillator(),v=c.createGain(),t=c.currentTime;p.type=type;p.frequency.setValueAtTime(a,t);p.frequency.exponentialRampToValueAtTime(z,t+d);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+d);p.connect(v).connect(out());p.start(t);p.stop(t+d);}
 function attackSound(n){
   if(n==='ПЕРЕМЕШИВАНИЕ')for(let i=0;i<9;i++)setTimeout(()=>noise(.07,700+i*300,.8),i*60);
   else if(n==='СОКРЫТИЕ'){noise(1.4,5000,.5);sweep(900,90,1.2,'square',.12);}
@@ -335,6 +336,14 @@ function attackSound(n){
   else if(n==='ВЗГЛЯД'){sweep(60,520,1,'sine',.35);noise(1,1800,.2);}
   else if(n==='ХОД'){sweep(700,60,1.1,'sawtooth',.25);noise(.8,900,.5);}
   else [0,220,800,1020].forEach(t=>setTimeout(()=>sweep(80,35,.25,'sine',.8),t));
+}
+async function sayAll(o,text,cls,total){
+  const parts=text.match(/[^!.;]+[!.;]+/g)||[text], per=total/text.length;
+  for(const p of parts){
+    if(!o.isConnected)return;
+    const t=p.trim(), box=await typeText(o,t,cls+' over finale',per*.6);
+    await wait(per*.4*p.length); box?.remove();
+  }
 }
 async function typeText(o,text,cls,ms){
   const box=document.createElement('div');box.className='poem '+cls;o.appendChild(box);
